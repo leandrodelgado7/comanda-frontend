@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { take } from 'rxjs';
 import SiriWave from 'siriwave';
@@ -25,12 +25,14 @@ export class VoiceOrderPanelComponent implements OnInit, AfterViewInit, OnDestro
   @ViewChild('waveContainer', { static: true })
   waveContainerRef!: ElementRef<HTMLDivElement>;
 
+  @ViewChild('confirmDialog')
+  private confirmDialogRef!: ElementRef<HTMLDialogElement>;
+
   isListening = false;
   isProcessing = false;
   isRetrying = false;
 
   needsConfirmation: VoiceNeedsConfirmationItem[] = [];
-  showConfirmationModal = false;
   private rejectedItemsForRetry: VoiceRejectedItem[] = [];
 
   private readonly productsById = new Map<string, Product>();
@@ -44,7 +46,8 @@ export class VoiceOrderPanelComponent implements OnInit, AfterViewInit, OnDestro
   constructor(
     private readonly voiceOrderService: VoiceOrderService,
     private readonly productService: ProductService,
-    private readonly orderService: OrderService
+    private readonly orderService: OrderService,
+    private readonly cdr: ChangeDetectorRef
   ) {}
 
   ngOnInit(): void {
@@ -88,6 +91,19 @@ export class VoiceOrderPanelComponent implements OnInit, AfterViewInit, OnDestro
     }
   }
 
+  async toggleListening(): Promise<void> {
+    if (this.isProcessing) {
+      return;
+    }
+
+    if (this.isListening) {
+      await this.stopListening();
+      return;
+    }
+
+    await this.startListening();
+  }
+
   async stopListening(): Promise<void> {
     if (!this.isListening) {
       return;
@@ -125,11 +141,20 @@ export class VoiceOrderPanelComponent implements OnInit, AfterViewInit, OnDestro
       (item) => !(item.cantidad === cantidad && item.options.some((current) => current.id === option.id))
     );
 
-    this.showConfirmationModal = this.needsConfirmation.length > 0;
+    if (this.needsConfirmation.length === 0) {
+      this.closeConfirmationModal();
+    }
   }
 
   closeConfirmationModal(): void {
-    this.showConfirmationModal = false;
+    const dialog = this.confirmDialogRef?.nativeElement;
+    if (dialog?.open) {
+      dialog.close();
+    }
+  }
+
+  onDialogClose(): void {
+    this.needsConfirmation = [];
   }
 
   async retryVoiceProcessing(): Promise<void> {
@@ -151,6 +176,25 @@ export class VoiceOrderPanelComponent implements OnInit, AfterViewInit, OnDestro
 
   onMicContextMenu(event: MouseEvent): void {
     event.preventDefault();
+  }
+
+  private openConfirmationDialog(): void {
+    const dialog = this.confirmDialogRef?.nativeElement;
+    if (dialog && !dialog.open) {
+      this.cdr.detectChanges();
+      dialog.showModal();
+    }
+  }
+
+  onMicPointerLeave(event: PointerEvent): void {
+    // Liberar el pointer capture explícitamente para que los eventos del modal
+    // (scroll, clicks) no queden bloqueados por la captura implícita del mic.
+    try {
+      (event.currentTarget as Element).releasePointerCapture(event.pointerId);
+    } catch {
+      // Sin captura activa; ignorar.
+    }
+    this.stopListening();
   }
 
   private handleVoiceResponse(response: VoiceOrderResponse): void {
@@ -183,7 +227,10 @@ export class VoiceOrderPanelComponent implements OnInit, AfterViewInit, OnDestro
         options: [...item.options].sort((a, b) => b.confianza - a.confianza)
       }))
     ];
-    this.showConfirmationModal = this.needsConfirmation.length > 0;
+
+    if (this.needsConfirmation.length > 0) {
+      this.openConfirmationDialog();
+    }
   }
 
   private buildRejectedItems(
