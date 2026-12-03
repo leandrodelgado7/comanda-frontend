@@ -1,5 +1,5 @@
-const API_BASE_URL = 'https://api.comidas-miriapoli.com.ar';
-const VOICE_API_BASE_URL = 'https://voice.comidas-miriapoli.com.ar';
+const API_BASE_URL = 'https://demo-api.impulsodigital.ar';
+const VOICE_API_BASE_URL = 'https://demo-voice.impulsodigital.ar';
 
 export const environment = {
   apiBaseUrl: API_BASE_URL,

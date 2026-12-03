@@ -1,62 +1,87 @@
-<div class="container-fluid d-flex align-items-center justify-content-center vh-100">
-  <div class="card shadow-sm border-0 login-card">
-    <div class="card-body p-4 p-md-5">
-      <h1 class="h3 mb-1 fw-bold">Comanda POS</h1>
-      <p class="text-muted mb-4">Ingresá para comenzar a vender</p>
+<section class="login-shell">
+  <div class="login-frame">
+    <aside class="brand-panel" aria-hidden="true">
+      <img class="brand-logo" src="assets/images/logo.png" alt="" />
 
-      <form (ngSubmit)="submit()" class="d-flex flex-column gap-3">
-        <div>
-          <label class="form-label fw-semibold" for="username">Usuario</label>
-          <input
-            id="username"
-            name="username"
-            class="form-control form-control-lg"
-            [class.is-invalid]="getFieldError('username')"
-            type="text"
-            [(ngModel)]="username"
-            required
-          />
+      <div class="brand-hero">
+        <h2>Tomá pedidos rápido, desde cualquier dispositivo.</h2>
+        <p>Cargá productos por selección, voz o código de barras y enviá la comanda a cocina al instante.</p>
+      </div>
 
-          @if (getFieldError('username'); as usernameError) {
-            <div class="invalid-feedback d-block">{{ usernameError }}</div>
-          }
-        </div>
+      <ul class="brand-features">
+        <li><span class="material-icons">touch_app</span>Selección rápida de productos</li>
+        <li><span class="material-icons">mic</span>Pedidos por voz</li>
+        <li><span class="material-icons">qr_code_scanner</span>Lectura de código de barras</li>
+      </ul>
+    </aside>
 
-        <div>
-          <label class="form-label fw-semibold" for="password">Contraseña</label>
-          <input
-            id="password"
-            name="password"
-            class="form-control form-control-lg"
-            [class.is-invalid]="getFieldError('password')"
-            type="password"
-            [(ngModel)]="password"
-            required
-          />
+    <div class="login-card">
+      <div class="brand-copy">
+        <img class="mobile-logo" src="assets/images/logo.png" alt="Logo" />
+        <p class="eyebrow">Comanda POS</p>
+        <h1>Bienvenido</h1>
+        <p class="description">Ingresá para comenzar a vender.</p>
+      </div>
 
-          @if (getFieldError('password'); as passwordError) {
-            <div class="invalid-feedback d-block">{{ passwordError }}</div>
-          }
-        </div>
-
+      <form (ngSubmit)="submit()" class="login-form">
         @if (errorMessage) {
-          <div class="alert alert-danger py-2 mb-0" role="alert">
-            {{ errorMessage }}
+          <div class="error-box" role="alert">
+            <span class="material-icons" aria-hidden="true">error_outline</span>
+            <p>{{ errorMessage }}</p>
           </div>
         }
 
-        <button
-          class="btn btn-primary-custom btn-lg mt-2"
-          type="submit"
-          [disabled]="loading || !username || !password"
-        >
+        <label for="username">
+          <span>Usuario</span>
+          <div class="input-wrap">
+            <span class="material-icons input-icon" aria-hidden="true">person_outline</span>
+            <input
+              id="username"
+              name="username"
+              type="text"
+              placeholder="Ingresar usuario"
+              autocomplete="username"
+              [class.is-invalid]="getFieldError('username')"
+              [(ngModel)]="username"
+              required
+            />
+          </div>
+        </label>
+        @if (getFieldError('username'); as usernameError) {
+          <p class="error-copy">{{ usernameError }}</p>
+        }
+
+        <label for="password">
+          <span>Contraseña</span>
+          <div class="input-wrap">
+            <span class="material-icons input-icon" aria-hidden="true">lock_outline</span>
+            <input
+              id="password"
+              name="password"
+              type="password"
+              placeholder="Ingresar clave"
+              autocomplete="current-password"
+              [class.is-invalid]="getFieldError('password')"
+              [(ngModel)]="password"
+              required
+            />
+          </div>
+        </label>
+        @if (getFieldError('password'); as passwordError) {
+          <p class="error-copy">{{ passwordError }}</p>
+        }
+
+        <button class="submit-btn" type="submit" [disabled]="loading || !username || !password">
           @if (loading) {
             Ingresando...
           } @else {
             Ingresar
+            <span class="material-icons" aria-hidden="true">arrow_forward</span>
           }
         </button>
       </form>
+
+      <p class="login-footer">© {{ currentYear }} · Sistema de gestión gastronómica</p>
     </div>
   </div>
-</div>
+</section>

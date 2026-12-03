@@ -56,3 +56,8 @@
   height: 20px;
   fill: currentColor;
 }
+
+.summary-head {
+  padding: 0.9rem 1rem;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}

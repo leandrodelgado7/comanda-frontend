@@ -21,6 +21,7 @@ export class LoginComponent {
   loading = false;
   errorMessage = '';
   fieldErrors: FieldError[] = [];
+  readonly currentYear = new Date().getFullYear();
 
   constructor(
     private readonly authService: AuthService,
